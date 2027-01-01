@@ -41,7 +41,6 @@ jobs:
         run: |
           docker run --rm --read-only "$IMAGE" --help
           docker run --rm --read-only --entrypoint python "$IMAGE" -c "import cv2, rasterio, scipy; import shiplab.matching"
-          docker run --rm --read-only --entrypoint curl "$IMAGE" --version
       - name: Publish
         if: github.event_name == 'push'
         env:

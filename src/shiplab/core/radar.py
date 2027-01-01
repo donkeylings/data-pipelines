@@ -169,10 +169,9 @@ if __name__ == "__main__":
     if (
         len(sys.argv) > 4 and bad > 0.005
     ):  # the other polarisation is usually much cleaner, so use it inside the bands
-        import subprocess
+        from shiplab.images import save
 
-        f = vhf + ".b"
-        subprocess.run(["curl", "-fsS", "--retry", "3", "-o", f, sys.argv[4]], check=True)
+        f = save(sys.argv[4], vhf + ".b")
         v2 = load(f)
         L2, _ = band(v2, big)
         E = detect(v2, big, local=L2)
