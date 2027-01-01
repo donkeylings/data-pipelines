@@ -2,6 +2,7 @@
 
 import json
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -109,8 +110,15 @@ def done(product):
 def download(product, folder, band="vh"):
     path = Path(folder) / f"{band}.tiff"
     url = f"{BUCKET}{product}/measurement/iw-{band}.tiff"
-    subprocess.run(["curl", "-fsS", "--retry", "3", "-o", path, url], check=True)
-    return path
+    for _ in range(3):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as reply, path.open("wb") as file:
+                shutil.copyfileobj(reply, file, 1 << 20)
+                if file.tell() == int(reply.headers["Content-Length"]):
+                    return path
+        except OSError as error:
+            print("download failed:", error, flush=True)
+    raise RuntimeError(f"couldn't download {url}")
 
 
 def run(script, *args):

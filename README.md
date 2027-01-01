@@ -37,6 +37,11 @@ uv run shiplab radar PRODUCT        # find the dots in one image and match them 
 Build the day's ship tracks first. One image takes about 80 seconds on four PC cores and **6.5 GB of memory**.
 `core/` holds the detector and matcher from the ship map, unchanged.
 
+## The container image
+
+GitHub builds it for the Pi (arm64). A pull request only tests the build. A merge to `main` publishes it as
+`ghcr.io/donkeylings/data-pipelines`, tagged with the commit. Arguments are the same as for `shiplab` above.
+
 ## Where the tables live
 
 `SHIPLAB_STORE` is either a local folder, or `s3://` for the lab's storage. With `s3://`, also set
@@ -48,3 +53,8 @@ Code only. Recordings, leads and ship names stay on the home machines. The tests
 
 Ship positions: Fintraffic / digitraffic.fi, CC BY 4.0.
 Radar images: contains modified Copernicus Sentinel data.
+
+Coastline: `src/shiplab/core/land100.json` is made from
+[@geo-maps/earth-lands-100m](https://www.npmjs.com/package/@geo-maps/earth-lands-100m) 0.6.0.
+© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the
+[Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). This covers that file only, not the code.
