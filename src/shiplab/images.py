@@ -110,7 +110,7 @@ def done(product):
 def download(product, folder, band="vh"):
     path = Path(folder) / f"{band}.tiff"
     url = f"{BUCKET}{product}/measurement/iw-{band}.tiff"
-    for attempt in range(3):
+    for _ in range(3):
         try:
             with urllib.request.urlopen(url, timeout=60) as reply, path.open("wb") as file:
                 shutil.copyfileobj(reply, file, 1 << 20)
