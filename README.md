@@ -36,12 +36,15 @@ uv run shiplab radar PRODUCT        # find the dots in one image and match them 
 
 Build the day's ship tracks first: `passes` leaves out images with no ships to compare, and lists an image again until
 its matching is done. One image takes about 80 seconds on four PC cores and **6.5 GB of memory**.
-`core/` holds the detector and matcher from the ship map, unchanged.
+`core/` holds the detector and matcher from the ship map, with one change: it downloads with Python instead of curl.
 
 ## The container image
 
 GitHub builds it for the Pi (arm64). A pull request only tests the build. A merge to `main` publishes it as
 `ghcr.io/donkeylings/data-pipelines`, tagged with the commit. Arguments are the same as for `shiplab` above.
+
+It starts from [Red Hat's hardened Python image](https://developers.redhat.com/articles/2026/04/28/exploring-distroless-containers-project-hummingbird),
+which has no shell and no package manager. To look around inside, use the `-builder` version of the same image.
 
 ## Where the tables live
 
