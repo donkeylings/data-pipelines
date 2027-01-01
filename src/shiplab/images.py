@@ -24,6 +24,7 @@ CORE = Path(__file__).parent / "core"
 # the sea from the Archipelago Sea to St. Petersburg, roughly
 GULF = [(22.3, 59.2), (22.3, 59.9), (25, 60.25), (27, 60.55), (28.7, 60.75), (30.2, 60.1)]
 GULF += [(30.2, 59.8), (28.2, 59.45), (25.5, 59.45), (23.5, 59.1)]
+WINDOW = timedelta(minutes=12)  # broadcasts this close to an image are compared with it
 MIN_SHARE = 5.0  # percent of the gulf an image has to show
 DOT_COLUMNS = ["x", "y", "contrast", "pixels", "length", "brightness", "shore", "other_band"]
 
@@ -94,7 +95,7 @@ def find(day):
     if known:
         frame = pl.DataFrame([{k: v for k, v in r.items() if k != "date"} for r in known.values()])
         store.replace("bronze/passes", frame.with_columns(date=pl.lit(day)), "date", day)
-    return sorted(p for p, r in known.items() if r["share"] >= MIN_SHARE and not done(p))
+    return sorted(p for p, r in known.items() if r["share"] >= MIN_SHARE and ships_heard(p) and not done(p))
 
 
 def key(product):
@@ -103,8 +104,16 @@ def key(product):
 
 
 def done(product):
-    dots = store.read("silver/dots", pl.col("image") == key(product))
-    return dots is not None and not dots.is_empty()
+    """Matching is the last step, so an image that failed halfway is tried again."""
+    matches = store.read("gold/matches", pl.col("image") == key(product))
+    return matches is not None and not matches.is_empty()
+
+
+def ships_heard(product):
+    """Without broadcasts from that time there is nothing to compare the image with."""
+    start, end = span(product)
+    tracks = store.read("silver/tracks", pl.col("time").is_between(start - WINDOW, end + WINDOW))
+    return tracks is not None and not tracks.is_empty()
 
 
 def download(product, folder, band="vh"):

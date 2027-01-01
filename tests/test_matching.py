@@ -1,8 +1,10 @@
+from datetime import UTC, datetime
+
 import numpy as np
 import polars as pl
 import pytest
 
-from shiplab import images, matching, quality
+from shiplab import images, matching, quality, store
 
 PRODUCT = "GRD/2026/12/31/IW/DV/S1D_IW_GRDH_1SDV_20261231T155602_20261231T155627_006151_00BED8_E9A1"
 
@@ -13,6 +15,20 @@ def test_product_names():
     assert images.key(PRODUCT) == "20261231T155602"
     assert images.overhead(PRODUCT)
     assert not images.overhead(PRODUCT.replace("T1556", "T1156"))
+
+
+def test_which_images_are_left(monkeypatch):
+    monkeypatch.setattr(images, "listing", lambda day: [PRODUCT])
+    monkeypatch.setattr(images, "share", lambda product: 50.0)
+    day, name = "2026-12-31", images.key(PRODUCT)
+    assert images.find(day) == []  # no ships were heard yet
+    track = pl.DataFrame({"mmsi": [1], "time": [datetime(2026, 12, 31, 15, 50, tzinfo=UTC)], "date": [day]})
+    store.replace("silver/tracks", track, "date", day)
+    assert images.find(day) == [PRODUCT]
+    store.replace("silver/dots", pl.DataFrame({"dot": [0], "image": [name]}), "image", name)
+    assert images.find(day) == [PRODUCT]  # it stopped before the matching
+    store.replace("gold/matches", pl.DataFrame({"mmsi": [1], "image": [name]}), "image", name)
+    assert images.find(day) == []
 
 
 def test_labels():
