@@ -1,0 +1,31 @@
+[project]
+name = "shiplab"
+version = "0.1.0"
+description = "Checks whether ships in the Gulf of Finland are where they say they are"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "boto3",
+  "deltalake>=1.8",
+  "pandera[polars]",
+  "polars",
+  "pyarrow",
+]
+
+[project.scripts]
+shiplab = "shiplab.cli:main"
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/shiplab"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

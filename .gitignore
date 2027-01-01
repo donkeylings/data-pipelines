@@ -1,0 +1,13 @@
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+/data/
+*.tiff
+*.jsonl.gz
+*.npz
+.env
+kubeconfig*
+*.tfstate*
+.terraform/
