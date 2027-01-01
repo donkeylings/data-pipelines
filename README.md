@@ -19,6 +19,24 @@ uv run shiplab ais 2026-12-31 --source /srv/ais
 Running a day again replaces that day, so nothing is ever counted twice. The command fails when a rule in
 `quality.py` is broken, for example when an hour has no ships at all.
 
+## Radar images
+
+```sh
+uv run shiplab seed FOLDER          # once: older images that show what never moves
+uv run shiplab passes --days 3      # new Sentinel-1 images of the gulf
+uv run shiplab radar PRODUCT        # find the dots in one image and match them with the ships
+```
+
+| Step | Table | What it holds |
+| --- | --- | --- |
+| bronze | `passes` | Every image of the gulf: time, satellite, share of the gulf it shows |
+| silver | `dots` | Every bright dot in an image. The image itself is deleted |
+| gold | `matches` | Every broadcasting ship at sea during the pass, and whether radar saw it |
+| gold | `dots` | The dots with a label: ship, not ship (it never moves) or unknown |
+
+Build the day's ship tracks first. One image takes about 80 seconds on four PC cores and **6.5 GB of memory**.
+`core/` holds the detector and matcher from the ship map, unchanged.
+
 ## Where the tables live
 
 `SHIPLAB_STORE` is either a local folder, or `s3://` for the lab's storage. With `s3://`, also set
@@ -29,3 +47,4 @@ Running a day again replaces that day, so nothing is ever counted twice. The com
 Code only. Recordings, leads and ship names stay on the home machines. The tests use made-up ships.
 
 Ship positions: Fintraffic / digitraffic.fi, CC BY 4.0.
+Radar images: contains modified Copernicus Sentinel data.

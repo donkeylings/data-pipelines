@@ -6,9 +6,13 @@ requires-python = ">=3.13,<3.14"
 dependencies = [
   "boto3",
   "deltalake>=1.8",
+  "numpy",
+  "opencv-python-headless",
   "pandera[polars]",
   "polars",
   "pyarrow",
+  "rasterio",
+  "scipy",
 ]
 
 [project.scripts]
@@ -26,6 +30,7 @@ packages = ["src/shiplab"]
 
 [tool.ruff]
 line-length = 110
+extend-exclude = ["src/shiplab/core"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
