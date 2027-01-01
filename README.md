@@ -34,7 +34,8 @@ uv run shiplab radar PRODUCT        # find the dots in one image and match them 
 | gold | `matches` | Every broadcasting ship at sea during the pass, and whether radar saw it |
 | gold | `dots` | The dots with a label: ship, not ship (it never moves) or unknown |
 
-Build the day's ship tracks first. One image takes about 80 seconds on four PC cores and **6.5 GB of memory**.
+Build the day's ship tracks first: `passes` leaves out images with no ships to compare, and lists an image again until
+its matching is done. One image takes about 80 seconds on four PC cores and **6.5 GB of memory**.
 `core/` holds the detector and matcher from the ship map, unchanged.
 
 ## The container image

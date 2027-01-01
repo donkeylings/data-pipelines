@@ -9,7 +9,6 @@ import polars as pl
 
 from shiplab import images, store
 
-WINDOW = timedelta(minutes=12)
 MINUTES = timedelta(minutes=10)
 FIXED_METRES = 160  # a dot this close to one in the older reference images is a rock, a buoy or a turbine
 UNKNOWN, SHIP, NOT_SHIP = "unknown", "ship", "not ship"
@@ -17,7 +16,9 @@ UNKNOWN, SHIP, NOT_SHIP = "unknown", "ship", "not ship"
 
 def ships_near(middle):
     """Every ship heard around the image's time, in the matcher's form."""
-    tracks = store.read("silver/tracks", pl.col("time").is_between(middle - WINDOW, middle + WINDOW))
+    tracks = store.read(
+        "silver/tracks", pl.col("time").is_between(middle - images.WINDOW, middle + images.WINDOW)
+    )
     if tracks is None or tracks.is_empty():
         raise SystemExit(f"no ship positions around {middle:%Y-%m-%d %H:%M}: build the tracks first")
     days = tracks["date"].unique().to_list()
