@@ -23,7 +23,7 @@ Running a day again replaces that day, so nothing is ever counted twice. The com
 
 ```sh
 uv run shiplab seed FOLDER          # once: older images that show what never moves
-uv run shiplab passes --days 3      # new Sentinel-1 images of the gulf
+uv run shiplab passes --days 3      # new Sentinel-1 images of the gulf, sharp (IW) and wide (EW)
 uv run shiplab radar PRODUCT        # find the dots in one image and match them with the ships
 ```
 

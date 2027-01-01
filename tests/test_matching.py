@@ -17,6 +17,12 @@ def test_product_names():
     assert not images.overhead(PRODUCT.replace("T1556", "T1156"))
 
 
+def test_wide_images_use_other_bands():
+    wide = PRODUCT.replace("/IW/DV/", "/EW/DH/")
+    assert images.bands(PRODUCT) == ("iw-vh", "iw-vv")
+    assert images.bands(wide) == ("ew-hv", "ew-hh")
+
+
 def test_which_images_are_left(monkeypatch):
     monkeypatch.setattr(images, "listing", lambda day: [PRODUCT])
     monkeypatch.setattr(images, "share", lambda product: 50.0)

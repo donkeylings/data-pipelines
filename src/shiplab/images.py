@@ -26,6 +26,9 @@ GULF = [(22.3, 59.2), (22.3, 59.9), (25, 60.25), (27, 60.55), (28.7, 60.75), (30
 GULF += [(30.2, 59.8), (28.2, 59.45), (25.5, 59.45), (23.5, 59.1)]
 WINDOW = timedelta(minutes=12)  # broadcasts this close to an image are compared with it
 MIN_SHARE = 5.0  # percent of the gulf an image has to show
+# Both kinds of image that the satellites take of the gulf, and the band files to search: the main one first,
+# then the one used where radio interference spoils it. Wide images have 40 m pixels instead of 10 m.
+MODES = {"IW/DV": ("iw-vh", "iw-vv"), "EW/DH": ("ew-hv", "ew-hh")}
 DOT_COLUMNS = ["x", "y", "contrast", "pixels", "length", "brightness", "shore", "other_band"]
 
 
@@ -60,17 +63,23 @@ def span(product):
 
 
 def listing(day):
-    """Every sharp (IW) image with a VH band that was taken on the day, anywhere on earth."""
-    found, token = [], ""
-    while True:
-        more = f"&continuation-token={urllib.parse.quote(token, safe='')}" if token else ""
-        prefix = f"GRD/{day.year}/{day.month}/{day.day}/IW/DV/"
-        page = fetch(f"?list-type=2&delimiter=/&prefix={prefix}{more}")
-        found += re.findall(r"<Prefix>(GRD/[^<]+/S1[^<]+)/</Prefix>", page)
-        match = re.search(r"<NextContinuationToken>([^<]+)", page)
-        if not match:
-            return found
-        token = match[1]
+    """Every image of the usable kinds that was taken on the day, anywhere on earth."""
+    found = []
+    for mode in MODES:
+        prefix, token = f"GRD/{day.year}/{day.month}/{day.day}/{mode}/", ""
+        while True:
+            more = f"&continuation-token={urllib.parse.quote(token, safe='')}" if token else ""
+            page = fetch(f"?list-type=2&delimiter=/&prefix={prefix}{more}")
+            found += re.findall(r"<Prefix>(GRD/[^<]+/S1[^<]+)/</Prefix>", page)
+            match = re.search(r"<NextContinuationToken>([^<]+)", page)
+            if not match:
+                break
+            token = match[1]
+    return found
+
+
+def bands(product):
+    return MODES["/".join(product.split("/")[4:6])]
 
 
 def overhead(product):
@@ -116,8 +125,13 @@ def ships_heard(product):
     return tracks is not None and not tracks.is_empty()
 
 
-def download(product, folder, band="vh"):
-    return save(f"{BUCKET}{product}/measurement/iw-{band}.tiff", Path(folder) / f"{band}.tiff")
+def address(product, band):
+    return f"{BUCKET}{product}/measurement/{band}.tiff"
+
+
+def download(product, folder):
+    band = bands(product)[0]
+    return save(address(product, band), Path(folder) / f"{band}.tiff")
 
 
 def save(url, path):
@@ -146,7 +160,7 @@ def detect(product, folder):
     """Find the dots and save them. Returns the image's path, for the matching step."""
     image = download(product, folder)
     out = Path(folder) / "dots.npz"
-    second = f"{BUCKET}{product}/measurement/iw-vv.tiff"
+    second = address(product, bands(product)[1])
     print(run("radar", image, CORE / "land100.json", out, second).strip(), flush=True)
     with np.load(out) as data:
         dots, interference = data["D"], float(data["bad"])
