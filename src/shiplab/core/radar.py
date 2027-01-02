@@ -34,11 +34,32 @@ def fit(f):
         h, w = d.shape
     x, y = transform(c, "EPSG:32635", [p.x for p in g], [p.y for p in g])
     rc = np.array([[p.row, p.col] for p in g], float)
-    return CloughTocher2DInterpolator(np.c_[x, y], rc, rescale=True), h, w
+    to = CloughTocher2DInterpolator(np.c_[x, y], rc, rescale=True)
+    to.ties = np.c_[x, y], rc
+    return to, h, w
+
+
+def beyond(to):
+    """Carries the fit a little past the outermost tie points, or up to 1 km along the image's border is lost."""
+    p, v = to.ties
+
+    def terms(x, y):
+        a = (np.asarray(x) - X0) / (X1 - X0) * 2 - 1
+        b = (np.asarray(y) - Y0) / (Y1 - Y0) * 2 - 1
+        return np.stack([a**i * b**j for i in range(5) for j in range(5 - i)], -1)
+
+    k = np.linalg.lstsq(terms(p[:, 0], p[:, 1]), v, rcond=None)[0]
+
+    def extended(x, y):
+        rc = to(x, y)
+        return np.where(np.isnan(rc), terms(x, y) @ k, rc)
+
+    return extended
 
 
 def load(f):
     to, h, w = fit(f)
+    to = beyond(to)
     with rasterio.open(f) as d:
         q = 1 if WIDE else 2
         im = d.read(1, out_shape=(h // q, w // q), resampling=Resampling.average)
